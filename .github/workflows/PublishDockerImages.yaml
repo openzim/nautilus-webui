@@ -7,44 +7,30 @@ on:
 
 jobs:
   api:
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@v4
-    - name: Build and push Docker image
-      uses: openzim/docker-publish-action@v10
-      with:
-        context: backend
-        image-name: openzim/nautilus-webui-api
-        manual-tag: dev
-        # SaaS service is not released
-        latest-on-tag: true
-        restrict-to: openzim/nautilus-webui
-        registries: ghcr.io
-        credentials:
-          GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-          GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-        repo_description: auto
-        repo_overview: auto
+    if: github.repository == 'openzim/nautilus-webui'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/nautilus-webui-api
+      context: backend
+      # SaaS service is not released
+      latest-on-tag: true
+      manual-tag: dev
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
 
   frontend:
-    runs-on: ubuntu-24.04
-    steps:
-    - uses: actions/checkout@v4
-    - name: Build and push Docker image
-      uses: openzim/docker-publish-action@v10
-      with:
-        context: frontend
-        image-name: openzim/nautilus-webui-frontend
-        manual-tag: dev
-        # SaaS service is not released
-        latest-on-tag: true
-        restrict-to: openzim/nautilus-webui
-        registries: ghcr.io
-        credentials:
-          GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-          GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-        repo_description: auto
-        repo_overview: auto
+    if: github.repository == 'openzim/nautilus-webui'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: openzim/nautilus-webui-frontend
+      context: frontend
+      # SaaS service is not released
+      latest-on-tag: true
+      manual-tag: dev
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
 
   deploy:
     needs: [api,frontend]
